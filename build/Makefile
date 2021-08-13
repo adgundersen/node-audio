@@ -321,8 +321,8 @@ $(obj).$(TOOLSET)/%.o: $(obj)/%.s FORCE_DO_CMD
 
 ifeq ($(strip $(foreach prefix,$(NO_LOAD),\
     $(findstring $(join ^,$(prefix)),\
-                 $(join ^,nodeaudio.target.mk)))),)
-  include nodeaudio.target.mk
+                 $(join ^,nodeAudio.target.mk)))),)
+  include nodeAudio.target.mk
 endif
 
 quiet_cmd_regen_makefile = ACTION Regenerating $@
