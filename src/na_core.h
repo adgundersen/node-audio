@@ -18,6 +18,10 @@ PaError Na_OpenInputStream(int deviceIndex);
 
 PaError Na_OpenOutputStream(int deviceIndex);
 
+PaError Na_CloseInputStream();
+
+PaError Na_CloseOutputStream();
+
 void Na_WriteToOutputBuffer(void* data, size_t size);
 
 PaError Na_Terminate();

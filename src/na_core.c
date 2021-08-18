@@ -110,6 +110,28 @@ PaError Na_OpenOutputStream(int deviceIndex)
     return err;
 }
 
+PaError Na_CloseInputStream()
+{
+    PaError err = paNoError;
+    PaStreamInfo* info;
+    if ((info = Pa_GetStreamInfo(inputStream) != NULL))
+    {
+        err = Pa_CloseStream(inputStream);
+    }
+    return err;
+}
+
+PaError Na_CloseOutputStream() 
+{
+    PaError err = paNoError;
+    PaStreamInfo* info;
+    if ((info = Pa_GetStreamInfo(outputStream) != NULL))
+    {
+        err = Pa_CloseStream(outputStream);
+    }
+    return err;
+}
+
 static void WriteLargeDataToOutputBuffer(void* arg)
 {
     playback_data* pd = (playback_data*) arg;
