@@ -10,6 +10,7 @@
 
 /* JS callbacks */
 napi_threadsafe_function js_on_data;
+napi_threadsafe_function js_on_playback;
 
 /* Calls js_emit_ts from the main thread and translates data to node */
 static void call_js_on_data( napi_env   env,
@@ -56,11 +57,30 @@ static void call_js_on_data( napi_env   env,
     status = napi_call_function(env, undefined, on_data, argc, &args[0], NULL);
 }
 
+static void call_js_on_playback( napi_env   env,
+                                 napi_value on_data,
+                                 void*      context,
+                                 void*      data )
+{
+    (void) context;
+    napi_status status;
+
+    napi_value channel;
+    status = napi_create_string_utf8(env, "write", NAPI_AUTO_LENGTH, &channel);
+
+    napi_value undefined;
+    status = napi_get_undefined(env, &undefined);
+
+    size_t argc = 1;
+    napi_value args[1] = { channel };
+    status = napi_call_function(env, undefined, on_data, argc, &args[0], NULL);
+}
+
 /* Takes in a Node Event Emitter and creates JS threadsafe functions to be 
  * called from the PortAudio callbacks.
  */
-void init_callbacks( napi_env env,
-                     napi_value* js_emit, 
+void init_callbacks( napi_env          env,
+                     napi_value*       js_emit,
                      PaUtilRingBuffer* inputBuffer )
 {    
     napi_status status;
@@ -70,7 +90,7 @@ void init_callbacks( napi_env env,
                                       NAPI_AUTO_LENGTH,
                                       &resource_name );
 
-    /* Create thread-safe callback js_cb_safe */
+    /* Create thread-safe js_on_data callback */
     status = napi_create_threadsafe_function( env,
                                               *js_emit,
                                               NULL,
@@ -82,7 +102,19 @@ void init_callbacks( napi_env env,
                                               inputBuffer, /* context */
                                               call_js_on_data,
                                               &js_on_data );
-    /* Optional: create another cb with js_emit here */
+
+    /* Create thread-safe js_on_write callback */
+    status = napi_create_threadsafe_function( env,
+                                              *js_emit,
+                                              NULL,
+                                              resource_name,
+                                              0,
+                                              1,
+                                              NULL,
+                                              NULL, 
+                                              inputBuffer, /* context */
+                                              call_js_on_playback,
+                                              &js_on_playback );
 }
 
 int input_callback( const void*                     input, 
@@ -136,24 +168,18 @@ int output_callback( const void*                     input,
     if (framesToRead != 0)
     {
         PaUtil_ReadRingBuffer(rb, output, framesToRead);
-        printf("Wrote %i frames\n", framesToRead); 
+
+        napi_status status;
+        status = napi_call_threadsafe_function( js_on_playback,
+                                                NULL,
+                                                napi_tsfn_nonblocking );
     }
 
     return paContinue;
 }
 
-
-
-
-
-
-
-        // short* sample = (short*) output;
-        // for (int i = 0; i < framesToRead * 2; ++i)
-        // {
-        //     printf("%hu", sample[i]);
-        // }
-
-
-
-
+// short* sample = (short*) output;
+// for (int i = 0; i < framesToRead * 2; ++i)
+// {
+//     printf("%hu", sample[i]);
+// }

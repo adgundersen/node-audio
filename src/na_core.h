@@ -8,7 +8,7 @@ typedef struct
 }
 playback_data;
 
-PaError Na_Initialize(napi_env env, napi_value* js_cb);
+PaError Na_Initialize(napi_env env, napi_value* js_emit);
 
 PaError Na_GetDefaultInputDevice(PaDeviceIndex* deviceIndex);
 
@@ -23,6 +23,8 @@ PaError Na_CloseInputStream();
 PaError Na_CloseOutputStream();
 
 void Na_WriteToOutputBuffer(void* data, size_t size);
+
+void Na_CancelPlayback();
 
 PaError Na_Terminate();
 

@@ -20,11 +20,15 @@ PaUtilRingBuffer outputBuffer;
 void* inputBufferStore;
 void* outputBufferStore;
 
-/* Sample format is hard-coded paInt16 (unsigned short, 2 bytes) */
+pthread_t pb_th;
+pthread_mutex_t mutex;
 
-PaError Na_Initialize(napi_env env, napi_value* js_cb)
+PaError Na_Initialize(napi_env env, napi_value* js_emit)
 {
-    init_callbacks(env, js_cb, &inputBuffer);
+    init_callbacks(env, js_emit, &inputBuffer);
+
+    pthread_mutex_init(&mutex, NULL);
+
     PaError err;
     err = Pa_Initialize();
     return err;
@@ -132,6 +136,8 @@ PaError Na_CloseOutputStream()
     return err;
 }
 
+bool cancel_pb_th = false;
+
 static void WriteLargeDataToOutputBuffer(void* arg)
 {
     playback_data* pd = (playback_data*) arg;
@@ -140,9 +146,9 @@ static void WriteLargeDataToOutputBuffer(void* arg)
     ring_buffer_size_t framesToWrite;
     ring_buffer_size_t framesWritten;
 
-    // printing data works here...
-
-    while (pd->len > 0)
+    pthread_mutex_lock(&mutex);
+    cancel_pb_th = false;
+    while (pd->len > 0 && !cancel_pb_th)
     {
         writableSpace = PaUtil_GetRingBufferWriteAvailable(&outputBuffer);
         if (writableSpace != 0)
@@ -158,6 +164,7 @@ static void WriteLargeDataToOutputBuffer(void* arg)
             pd->data += framesWritten * 2; /* convert to bytes */
         }
     }
+    pthread_mutex_unlock(&mutex);
 
     free(arg);
 }
@@ -166,8 +173,6 @@ void Na_WriteToOutputBuffer(void* data, size_t size)
 {
     ring_buffer_size_t writableSpace;
     writableSpace = PaUtil_GetRingBufferWriteAvailable(&outputBuffer);
-
-    // printing data works here...
 
     /* If there is not enough space to write all the data at once, we must
      * start a new thread in order to prevent blocking.
@@ -178,13 +183,20 @@ void Na_WriteToOutputBuffer(void* data, size_t size)
         playback_data* pd = (playback_data*) malloc(sizeof(playback_data));
         pd->data = data;
         pd->len = len;
-        pthread_t w_th;
-        pthread_create(&w_th, NULL, (void*) WriteLargeDataToOutputBuffer, pd);
+        pthread_create(&pb_th, NULL, (void*) WriteLargeDataToOutputBuffer, pd);
     }
     else
     {
+        pthread_mutex_lock(&mutex);
         PaUtil_WriteRingBuffer(&outputBuffer, data, writableSpace);
+        pthread_mutex_unlock(&mutex);
     }
+}
+
+void Na_CancelPlayback()
+{
+    printf("NACORE:Na_CancelPlayback\n");
+    cancel_pb_th = true;
 }
 
 PaError Na_Terminate()
@@ -205,25 +217,10 @@ PaError Na_Terminate()
     free_buffer(&inputBuffer);
     free_buffer(&outputBuffer);
 
+    pthread_mutex_destroy(&mutex);
+
     return err;
 }
 
-
-
-
-        // /* Data being passed into the thread must be allocated to heap so that 
-        //  * it isn't deleted when this function returns.
-        //  */
-        // playback_data* pd = (playback_data*) malloc(sizeof(playback_data));
-        // pd->data = (void*) malloc(len * 2);
-        // memcpy(pd->data, data, 2);
-        // pd->len = len;
-
-    // short* sample = (short*) pd->data;
-    // int count = (int) pd->len;
-    // for (int i = 0; i < count; i++)
-    // {
-    //     printf("%hu", sample[i]);
-    // }
 
 

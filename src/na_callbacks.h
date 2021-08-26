@@ -8,8 +8,8 @@ typedef struct
 } 
 audio_info;
 
-void init_callbacks( napi_env env, 
-                     napi_value* js_emit, 
+void init_callbacks( napi_env          env,
+                     napi_value*       js_emit,
                      PaUtilRingBuffer* inputBuffer );
 
 int input_callback( const void*                     input, 
