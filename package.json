@@ -1,6 +1,6 @@
 {
   "name": "@crimata/nodeaudio",
-  "version": "0.0.1",
+  "version": "0.0.0",
   "description": "NodeJS bindings for PortAudio",
   "main": "./index.js",
   "dependencies": {
@@ -10,8 +10,5 @@
   "scripts": {
     "test": "node test.js"
   },
-  "gypfile": true,
-  "publishConfig": {
-    "registry": "https://gitlab.com/api/v4/projects/28849281/packages/npm/"
-  }
+  "gypfile": true
 }

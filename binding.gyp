@@ -13,11 +13,6 @@
       "include_dirs": [
         "portaudio/include"
       ],
-      "link_settings": {
-        "libraries": [
-          "-Wl,-rpath,@loader_path"
-        ]
-      },
       "libraries": [
         "libportaudio.dylib"
       ],
@@ -25,7 +20,7 @@
         {
           "destination": "build/Release/",
           "files": [
-            "<!@(ls -1 portaudio/bin/libportaudio.dylib)"
+            "portaudio/bin/libportaudio.dylib"
           ]
         }
       ],
