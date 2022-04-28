@@ -30,9 +30,11 @@ double setParameters( int type,
     parameters->suggestedLatency = deviceInfo->defaultHighInputLatency;
 
     printf("    Device: %s\n", deviceInfo->name);
-    printf("    SampleRate: %i\n", (int) deviceInfo->defaultSampleRate);
+    // printf("    SampleRate: %i\n", (int) deviceInfo->defaultSampleRate);
+    printf("    SampleRate: %i\n", 16000);
 
-    return deviceInfo->defaultSampleRate;
+    /* return deviceInfo->defaultSampleRate; */
+    return 16000;
 }
 
 ring_buffer_size_t rbs_min(ring_buffer_size_t a, ring_buffer_size_t b)
