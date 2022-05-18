@@ -13,17 +13,34 @@
       "include_dirs": [
         "portaudio/include"
       ],
-      "libraries": [
-        "libportaudio.dylib"
-      ],
-      "copies": [
-        {
-          "destination": "build/Release/",
-          "files": [
-            "portaudio/bin/libportaudio.dylib"
+      "conditions": [
+        ['OS=="mac"', {
+          "libraries": [
+            "libportaudio.dylib"
+          ],
+          "copies": [
+            {
+              "destination": "build/Release",
+              "files": [
+                "portaudio/bin/libportaudio.dylib"
+              ]
+            }
           ]
-        }
-      ],
+        }],
+        ['OS=="linux"', {
+          "libraries": [
+            "Release/libportaudio.so"
+          ],
+          "copies": [
+            {
+              "destination": "build/Release",
+              "files": [
+                "portaudio/bin/libportaudio.so"
+              ]
+            }
+          ]
+        }],
+      ]
     }
   ]
 }
