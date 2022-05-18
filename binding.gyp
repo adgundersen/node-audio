@@ -29,7 +29,7 @@
         }],
         ['OS=="linux"', {
           "libraries": [
-            "Release/libportaudio.so"
+            "libportaudio.so"
           ],
           "copies": [
             {
